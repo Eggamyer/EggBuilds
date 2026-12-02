@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 /**
  * EggBuilds Playwright Configuration
@@ -20,7 +22,9 @@ export default defineConfig({
     ...(process.env.CI ? [['junit', { outputFile: 'junit-results/results.xml' }] as const] : [])
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'file:///E:/Website/Portfolio%20Website/Javascript-Projects/',
+    // Default: the site files in this checkout, wherever it lives.
+    // Set BASE_URL to test a deployed site, e.g. https://eggbuilds.com/
+    baseURL: process.env.BASE_URL || pathToFileURL(__dirname + path.sep).href,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
