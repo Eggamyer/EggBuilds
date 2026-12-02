@@ -1,12 +1,21 @@
 version: 2.1
 
+parameters:
+  # "checkout" tests the pushed files; the nightly schedule sets "live"
+  target:
+    type: enum
+    enum: [checkout, live]
+    default: checkout
+
 jobs:
   e2e:
+    parameters:
+      base-url:
+        type: string
     docker:
       - image: cimg/node:22.18
     environment:
-      # Test the checked-out files, not the live site
-      BASE_URL: file:///home/circleci/project/
+      BASE_URL: << parameters.base-url >>
     steps:
       - checkout
       - restore_cache:
@@ -36,5 +45,16 @@ jobs:
 
 workflows:
   test:
+    when:
+      equal: [checkout, << pipeline.parameters.target >>]
     jobs:
-      - e2e
+      - e2e:
+          base-url: file:///home/circleci/project/
+
+  nightly:
+    when:
+      equal: [live, << pipeline.parameters.target >>]
+    jobs:
+      - e2e:
+          name: e2e-live
+          base-url: https://eggbuilds.com/
