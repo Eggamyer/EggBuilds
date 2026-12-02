@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Page object for the EggBuilds dashboard.
@@ -77,8 +77,10 @@ export class DashboardPage {
   /** Incubate a batch and wait for it to finish hatching. */
   async incubateAndWaitForHatch() {
     await this.incubate();
-    // Simulated runs complete within 10 seconds
-    await this.page.waitForTimeout(10000);
+    // A batch is 3-6 eggs hatched one after another at 2-5s each (up to 30s);
+    // the button re-enables once the whole batch is done
+    await expect(this.incubateBtn).toBeDisabled();
+    await expect(this.incubateBtn).toBeEnabled({ timeout: 40_000 });
   }
 
   statLabel(text: string): Locator {
@@ -93,7 +95,8 @@ export class DashboardPage {
     return this.page.locator(`.tech-badge:has-text("${text}")`);
   }
 
+  /** Hatched eggs in Recent Hatches for an environment (filters apply only there). */
   eggsInEnvironment(envLabel: string): Locator {
-    return this.page.locator(`.egg-env:has-text("${envLabel}")`);
+    return this.resultsGrid.locator(`.egg-env:has-text("${envLabel}")`);
   }
 }
