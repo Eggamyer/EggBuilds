@@ -12,10 +12,17 @@ jobs:
     parameters:
       base-url:
         type: string
+      run-type:
+        type: enum
+        enum: [push, nightly]
     docker:
       - image: cimg/node:22.18
     environment:
       BASE_URL: << parameters.base-url >>
+      RUN_TYPE: << parameters.run-type >>
+      # Role created by terraform/circleci-oidc.tf (not a secret)
+      AWS_ROLE_ARN: arn:aws:iam::413899823414:role/eggbuilds-circleci-results-writer
+      AWS_REGION: us-east-1
     steps:
       - checkout
       - restore_cache:
@@ -34,6 +41,19 @@ jobs:
       - run:
           name: Run Playwright tests
           command: npx playwright test
+      - run:
+          name: Record run in DynamoDB
+          # Record failing runs too, not just passing ones
+          when: always
+          command: |
+            if [ ! -f test-results.json ]; then
+              echo "No Playwright report (tests didn't run); skipping"
+              exit 0
+            fi
+            # The AWS SDK exchanges this OIDC token for temporary credentials
+            echo "$CIRCLE_OIDC_TOKEN" > /tmp/oidc-token
+            export AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/oidc-token
+            node scripts/record-run.mjs
       - store_test_results:
           path: junit-results
       - store_artifacts:
@@ -50,6 +70,7 @@ workflows:
     jobs:
       - e2e:
           base-url: file:///home/circleci/project/
+          run-type: push
 
   nightly:
     when:
@@ -58,3 +79,4 @@ workflows:
       - e2e:
           name: e2e-live
           base-url: https://eggbuilds.com/
+          run-type: nightly

@@ -1,0 +1,15 @@
+# Values printed after `terraform apply` (and by `terraform output`).
+
+output "table_name" {
+  value = aws_dynamodb_table.test_runs.name
+}
+
+output "circleci_role_arn" {
+  description = "Set as AWS_ROLE_ARN in CircleCI so jobs can assume this role"
+  value       = aws_iam_role.circleci_results_writer.arn
+}
+
+output "table_arn" {
+  description = "Used later to scope IAM permissions to this one table"
+  value       = aws_dynamodb_table.test_runs.arn
+}

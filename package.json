@@ -19,6 +19,8 @@
   "author": "Will Egg",
   "license": "MIT",
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1183.0",
+    "@aws-sdk/lib-dynamodb": "^3.1183.0",
     "@playwright/test": "^1.40.0",
     "@types/node": "^20.10.0",
     "typescript": "^5.3.0"
