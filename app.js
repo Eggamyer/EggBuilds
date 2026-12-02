@@ -245,13 +245,167 @@ function generateDemoData() {
 // Uncomment to load demo data on first visit
 // generateDemoData();
 
-// ===== CHART (Future Enhancement) =====
-// TODO: Add Chart.js library and implement timeline chart
-const chartCanvas = document.getElementById('chart-canvas');
-if (chartCanvas) {
-    const ctx = chartCanvas.getContext('2d');
-    ctx.fillStyle = '#6B4423';
-    ctx.font = '16px Segoe UI';
-    ctx.textAlign = 'center';
-    ctx.fillText('📊 Timeline chart coming soon!', chartCanvas.width / 2, chartCanvas.height / 2);
+// ===== LIVE TEST RUNS =====
+// Real Playwright runs: CircleCI writes each run to DynamoDB, and this
+// read-only Lambda function URL returns them (see terraform/lambda.tf)
+const RUNS_API_URL = 'https://g5ce5iamirfmx5h5ae62g6mi5a0avcmy.lambda-url.us-east-1.on.aws/';
+const RUNS_LIMIT = 30;
+
+const RUN_TYPE_DESCRIPTIONS = {
+    nightly: 'Every night at 03:00 UTC, the full Playwright suite runs against the live eggbuilds.com.',
+    push: 'Every push to GitHub runs the suite in CircleCI against that commit\'s code.'
+};
+
+const liveRunsCache = {};
+let liveRunType = 'nightly';
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.live-tab').forEach(tab => {
+        tab.addEventListener('click', () => selectLiveRunType(tab.dataset.type));
+    });
+    loadLiveRuns();
+});
+
+function selectLiveRunType(type) {
+    liveRunType = type;
+    document.querySelectorAll('.live-tab').forEach(tab => {
+        const isActive = tab.dataset.type === type;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+    });
+    document.getElementById('live-description').textContent = RUN_TYPE_DESCRIPTIONS[type];
+    loadLiveRuns();
+}
+
+async function loadLiveRuns() {
+    const type = liveRunType;
+
+    if (!liveRunsCache[type]) {
+        renderLiveMessage('Loading runs...');
+        try {
+            const response = await fetch(`${RUNS_API_URL}?type=${type}&limit=${RUNS_LIMIT}`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            liveRunsCache[type] = data.runs;
+        } catch (error) {
+            console.error('Failed to load live runs:', error);
+            if (type === liveRunType) {
+                renderLiveMessage('Couldn\'t load test runs right now. Please try again later.', 'error');
+            }
+            return;
+        }
+    }
+
+    // Ignore a response for a tab the user has already left
+    if (type !== liveRunType) return;
+
+    const runs = liveRunsCache[type];
+    if (runs.length === 0) {
+        renderLiveMessage(type === 'nightly'
+            ? 'No nightly runs yet. The live site is tested every night at 03:00 UTC.'
+            : 'No push runs yet.');
+        return;
+    }
+
+    // API returns newest first; history and timeline read oldest → newest
+    const chronological = [...runs].reverse();
+    renderLatestRun(runs[0]);
+    renderRunHistory(chronological);
+    renderRunTimeline(chronological);
+}
+
+function renderLiveMessage(message, kind = '') {
+    document.getElementById('live-latest').innerHTML =
+        `<p class="live-message ${kind}">${escapeHtml(message)}</p>`;
+    document.getElementById('live-history').innerHTML = '';
+    document.getElementById('live-timeline').innerHTML = '';
+}
+
+function renderLatestRun(run) {
+    const passed = run.status === 'passed';
+    const buildUrl = safeHttpsUrl(run.buildUrl);
+    const failedList = run.failedTests?.length
+        ? `<ul class="live-failures">${run.failedTests.map(name => `<li>${escapeHtml(name)}</li>`).join('')}</ul>`
+        : '';
+    const flakyNote = run.flaky > 0 ? ` · ${run.flaky} flaky` : '';
+
+    document.getElementById('live-latest').innerHTML = `
+        <div class="live-latest-card ${passed ? 'passed' : 'failed'}">
+            <span class="live-latest-icon">${passed ? '🐣' : '🔴'}</span>
+            <div class="live-latest-info">
+                <p class="live-latest-status">
+                    Latest run ${passed ? 'passed' : 'failed'}:
+                    <strong>${run.passed}/${run.total}</strong> tests passed${flakyNote}
+                </p>
+                <p class="live-latest-meta">
+                    ${escapeHtml(formatRelativeTime(run.startTime))}
+                    · ${formatDuration(run.durationMs)}
+                    ${run.commitSha ? `· commit <a href="https://github.com/Eggamyer/Javascript-Projects/commit/${encodeURIComponent(run.commitSha)}" target="_blank" rel="noopener">${escapeHtml(run.commitSha.slice(0, 7))}</a>` : ''}
+                    ${buildUrl ? `· <a href="${escapeHtml(buildUrl)}" target="_blank" rel="noopener">CircleCI build</a>` : ''}
+                </p>
+                ${failedList}
+            </div>
+        </div>
+    `;
+}
+
+function renderRunHistory(runs) {
+    document.getElementById('live-history').innerHTML = runs.map(run => {
+        const passed = run.status === 'passed';
+        const label = `${formatDateTime(run.startTime)}: ${run.passed}/${run.total} passed` +
+            (run.flaky > 0 ? `, ${run.flaky} flaky` : '');
+        const icon = passed ? '🐣' : '🔴';
+        const content = `<span class="run-egg-icon" aria-hidden="true">${icon}</span>`;
+        const buildUrl = safeHttpsUrl(run.buildUrl);
+
+        return buildUrl
+            ? `<a class="run-egg ${run.status}" href="${escapeHtml(buildUrl)}" target="_blank" rel="noopener" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${content}</a>`
+            : `<span class="run-egg ${run.status}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${content}</span>`;
+    }).join('');
+}
+
+function renderRunTimeline(runs) {
+    const longest = Math.max(...runs.map(run => run.durationMs), 1);
+
+    document.getElementById('live-timeline').innerHTML = runs.map(run => {
+        const height = Math.max(Math.round((run.durationMs / longest) * 100), 4);
+        const label = `${formatDateTime(run.startTime)}: ${formatDuration(run.durationMs)}`;
+        return `<div class="timeline-bar ${run.status}" style="height: ${height}%" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"></div>`;
+    }).join('');
+}
+
+// ===== FORMATTING HELPERS =====
+// Only link to https URLs, so stored data can never inject javascript: links
+function safeHttpsUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://') ? url : null;
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function formatDuration(ms) {
+    const seconds = Math.round(ms / 1000);
+    return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+}
+
+function formatDateTime(iso) {
+    return new Date(iso).toLocaleString(undefined, {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+    });
+}
+
+function formatRelativeTime(iso) {
+    const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (minutes < 1) return 'just now';
+    if (minutes < 60) return `${minutes} min ago`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    const days = Math.round(hours / 24);
+    return `${days} day${days === 1 ? '' : 's'} ago`;
 }

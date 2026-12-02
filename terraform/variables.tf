@@ -19,6 +19,16 @@ variable "circleci_project_id" {
   default     = "760980b2-79d6-4413-8f21-214cfd8e97b0"
 }
 
+variable "dashboard_origins" {
+  description = "Origins allowed to call the run history API from a browser (CORS)"
+  type        = list(string)
+  default = [
+    "https://eggbuilds.com",
+    "https://www.eggbuilds.com",
+    "http://127.0.0.1:5501", # VS Code Live Server, for local dashboard work
+  ]
+}
+
 variable "table_name" {
   description = "DynamoDB table that stores Playwright run results"
   type        = string

@@ -23,6 +23,40 @@
     <main class="dashboard">
         <div class="container">
 
+            <!-- Live Test Runs: real Playwright runs recorded by CircleCI -->
+            <section class="live-section" id="live-section">
+                <h2 class="section-title">
+                    <span class="title-icon">🌙</span>
+                    Live Test Runs
+                    <span class="subtitle">(Real Playwright runs from CircleCI)</span>
+                </h2>
+
+                <div class="live-tabs" role="tablist" aria-label="Run type">
+                    <button class="live-tab active" id="live-tab-nightly" data-type="nightly"
+                            role="tab" aria-selected="true">🌙 Nightly · live site</button>
+                    <button class="live-tab" id="live-tab-push" data-type="push"
+                            role="tab" aria-selected="false">🚀 On push</button>
+                </div>
+                <p class="live-description" id="live-description">
+                    Every night at 03:00 UTC, the full Playwright suite runs against the live eggbuilds.com.
+                </p>
+
+                <div class="live-latest" id="live-latest" aria-live="polite">
+                    <p class="live-message">Loading runs...</p>
+                </div>
+
+                <h3 class="live-heading">Run History <span class="subtitle">oldest → newest</span></h3>
+                <div class="live-history" id="live-history"></div>
+
+                <h3 class="live-heading">Run Duration</h3>
+                <div class="live-timeline" id="live-timeline"></div>
+            </section>
+
+            <h2 class="demo-heading">
+                🧪 Interactive Demo
+                <span class="subtitle">Simulated tests, saved only in your browser</span>
+            </h2>
+
             <!-- Stats Overview -->
             <section class="stats-section">
                 <div class="stat-card">
@@ -110,17 +144,6 @@
                         <p>No test results yet</p>
                         <p class="empty-subtitle">Run your first test to see results here</p>
                     </div>
-                </div>
-            </section>
-
-            <!-- Timeline Chart -->
-            <section class="timeline-section">
-                <h2 class="section-title">
-                    <span class="title-icon">📈</span>
-                    Egg Farm Timeline
-                </h2>
-                <div class="timeline-chart" id="timeline-chart">
-                    <canvas id="chart-canvas"></canvas>
                 </div>
             </section>
 

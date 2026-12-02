@@ -9,6 +9,11 @@ output "circleci_role_arn" {
   value       = aws_iam_role.circleci_results_writer.arn
 }
 
+output "runs_api_url" {
+  description = "Public URL the dashboard fetches run history from"
+  value       = aws_lambda_function_url.get_runs.function_url
+}
+
 output "table_arn" {
   description = "Used later to scope IAM permissions to this one table"
   value       = aws_dynamodb_table.test_runs.arn

@@ -33,6 +33,15 @@ export class DashboardPage {
   readonly filterEnvironment: Locator;
   readonly filterStatus: Locator;
 
+  // Live test runs (real CI data)
+  readonly liveSection: Locator;
+  readonly liveDescription: Locator;
+  readonly liveLatest: Locator;
+  readonly liveRunEggs: Locator;
+  readonly liveTimelineBars: Locator;
+  readonly liveNightlyTab: Locator;
+  readonly livePushTab: Locator;
+
   constructor(page: Page) {
     this.page = page;
 
@@ -57,6 +66,14 @@ export class DashboardPage {
 
     this.filterEnvironment = page.locator('#filter-environment');
     this.filterStatus = page.locator('#filter-status');
+
+    this.liveSection = page.locator('#live-section');
+    this.liveDescription = page.locator('#live-description');
+    this.liveLatest = page.locator('#live-latest');
+    this.liveRunEggs = page.locator('#live-history .run-egg');
+    this.liveTimelineBars = page.locator('#live-timeline .timeline-bar');
+    this.liveNightlyTab = page.locator('#live-tab-nightly');
+    this.livePushTab = page.locator('#live-tab-push');
   }
 
   async goto() {
