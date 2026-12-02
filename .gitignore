@@ -7,6 +7,7 @@ CLAUDE.md
 *.tfstate.*
 *.tfplan
 terraform/build/
+*.tfvars
 crash.log
 
 # Dependencies

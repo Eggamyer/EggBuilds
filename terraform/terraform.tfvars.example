@@ -1,0 +1,8 @@
+# Copy this file to terraform.tfvars and fill in your values.
+# terraform.tfvars is gitignored, so personal values never reach the public repo.
+# Terraform loads terraform.tfvars automatically on plan and apply.
+
+budget_alert_email = "you@example.com"
+
+# Optional: override the $5/month alert threshold
+# monthly_budget_usd = "10"

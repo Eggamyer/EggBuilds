@@ -29,6 +29,24 @@ variable "dashboard_origins" {
   ]
 }
 
+variable "monthly_budget_usd" {
+  description = "Monthly AWS spend (USD) that triggers budget alerts"
+  type        = string
+  default     = "5"
+}
+
+# No default on purpose: this repo is public, so the address lives in
+# terraform.tfvars (gitignored). See terraform.tfvars.example.
+variable "budget_alert_email" {
+  description = "Email address that receives budget alerts"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.budget_alert_email))
+    error_message = "budget_alert_email must be an email address."
+  }
+}
+
 variable "table_name" {
   description = "DynamoDB table that stores Playwright run results"
   type        = string

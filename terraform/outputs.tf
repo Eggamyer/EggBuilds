@@ -14,6 +14,11 @@ output "runs_api_url" {
   value       = aws_lambda_function_url.get_runs.function_url
 }
 
+output "state_bucket" {
+  description = "S3 bucket holding Terraform state"
+  value       = aws_s3_bucket.tf_state.bucket
+}
+
 output "table_arn" {
   description = "Used later to scope IAM permissions to this one table"
   value       = aws_dynamodb_table.test_runs.arn
