@@ -4,35 +4,18 @@ TypeScript + Playwright test automation for the EggBuilds dashboard.
 
 ## 📋 Test Suites
 
-### 1. **dashboard.spec.ts** - Core Functionality
-Tests the basic dashboard elements and structure:
-- Page title and header
-- Stat cards (Total, Passed, Failed, Pass Rate)
-- Incubate button presence
-- Empty states
-- Filter options
-- Footer and tech stack
+Tests are split by feature. Shared selectors and actions live in the
+`DashboardPage` page object (`pages/dashboard.page.ts`).
 
-### 2. **interactions.spec.ts** - User Interactions
-Tests dynamic behavior and user interactions:
-- Incubating new tests
-- Running test animations
-- Stats updates
-- Completed test results
-- Environment filtering
-- Status filtering
-- LocalStorage persistence
-
-### 3. **visual.spec.ts** - Visual & Responsive
-Tests visual elements and responsive design:
-- Logo animations
-- Egg theme colors
-- Emoji icons
-- Hover effects
-- Mobile responsiveness (375px)
-- Tablet responsiveness (768px)
-- Smooth animations
-- Color contrast
+| File | Covers |
+| ---- | ------ |
+| **layout.spec.ts** | Page title, stat cards, section titles, empty state, footer |
+| **incubate.spec.ts** | Incubate button, running eggs, hatched results |
+| **stats.spec.ts** | Stat counters update after a run |
+| **persistence.spec.ts** | Results survive a reload (localStorage) |
+| **filters.spec.ts** | Environment and status filter options and behavior |
+| **responsive.spec.ts** | Mobile (375px) and tablet (768px) layouts |
+| **theme.spec.ts** | Theme colors, egg icons, hover effects, animations, contrast |
 
 ## 🚀 Running Tests
 
@@ -68,9 +51,9 @@ npm run test:debug
 
 ## 📊 Test Coverage
 
-- **Total Tests**: 20+
-- **Test Suites**: 3
-- **Browsers**: Chromium, Firefox, WebKit
+- **Total Tests**: 24
+- **Test Suites**: 7
+- **Browsers**: Chromium
 - **Coverage Areas**:
   - ✅ UI Components
   - ✅ User Interactions
@@ -82,10 +65,9 @@ npm run test:debug
 
 ## 🎯 CI/CD Integration
 
-These tests run automatically on:
-- **CircleCI**: Nightly runs at 2 AM UTC
-- **Pull Requests**: All tests must pass
-- **Main Branch**: Full test suite on merge
+These tests run automatically on CircleCI:
+- **Every push to `gh-pages`**: against the pushed files
+- **Nightly at 03:00 UTC**: against the live site (https://eggbuilds.com)
 
 Test results are:
 - Stored in DynamoDB (coming soon)
@@ -96,9 +78,15 @@ Test results are:
 
 ```
 egg-tests/
-├── dashboard.spec.ts       # Core dashboard tests
-├── interactions.spec.ts    # User interaction tests
-├── visual.spec.ts          # Visual & responsive tests
+├── pages/
+│   └── dashboard.page.ts   # Page object (selectors + actions)
+├── layout.spec.ts
+├── incubate.spec.ts
+├── stats.spec.ts
+├── persistence.spec.ts
+├── filters.spec.ts
+├── responsive.spec.ts
+├── theme.spec.ts
 └── README.md               # This file
 ```
 
