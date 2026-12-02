@@ -13,7 +13,9 @@ export default defineConfig({
   reporter: [
     ['html'],
     ['json', { outputFile: 'test-results.json' }],
-    ['list']
+    ['list'],
+    // JUnit output feeds CircleCI's test summary
+    ...(process.env.CI ? [['junit', { outputFile: 'junit-results/results.xml' }] as const] : [])
   ],
   use: {
     baseURL: process.env.BASE_URL || 'file:///E:/Website/Portfolio%20Website/Javascript-Projects/',
