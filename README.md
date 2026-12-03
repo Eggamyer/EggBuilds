@@ -86,8 +86,8 @@ Expected AWS cost is effectively $0/month within the free tiers. Claude triage o
 Requires Node.js 22+.
 
 ```bash
-git clone https://github.com/Eggamyer/Javascript-Projects.git
-cd Javascript-Projects
+git clone https://github.com/Eggamyer/EggBuilds.git
+cd EggBuilds
 npm install
 npx playwright install chromium
 

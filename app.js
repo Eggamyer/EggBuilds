@@ -344,7 +344,7 @@ function renderLatestRun(run) {
                 <p class="live-latest-meta">
                     ${escapeHtml(formatRelativeTime(run.startTime))}
                     · ${formatDuration(run.durationMs)}
-                    ${run.commitSha ? `· commit <a href="https://github.com/Eggamyer/Javascript-Projects/commit/${encodeURIComponent(run.commitSha)}" target="_blank" rel="noopener">${escapeHtml(run.commitSha.slice(0, 7))}</a>` : ''}
+                    ${run.commitSha ? `· commit <a href="https://github.com/Eggamyer/EggBuilds/commit/${encodeURIComponent(run.commitSha)}" target="_blank" rel="noopener">${escapeHtml(run.commitSha.slice(0, 7))}</a>` : ''}
                     ${buildUrl ? `· <a href="${escapeHtml(buildUrl)}" target="_blank" rel="noopener">CircleCI build</a>` : ''}
                 </p>
                 ${triageSummary}

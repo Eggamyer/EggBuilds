@@ -8,7 +8,7 @@ import { DashboardPage } from './pages/dashboard.page';
  */
 
 const LINKEDIN = 'https://www.linkedin.com/in/willegg/';
-const GITHUB = 'https://github.com/Eggamyer/Javascript-Projects';
+const GITHUB = 'https://github.com/Eggamyer/EggBuilds';
 
 test.describe('About', () => {
   let dashboard: DashboardPage;
