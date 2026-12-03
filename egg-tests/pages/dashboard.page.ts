@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+/** A completed demo result, as app.js stores it in localStorage. */
+export type SeedResult = {
+  suite: string;
+  environment: 'dev' | 'staging' | 'prod';
+  status: 'passed' | 'failed';
+};
+
 /**
  * Page object for the EggBuilds dashboard.
  * Holds selectors and common actions shared across spec files.
@@ -25,6 +32,7 @@ export class DashboardPage {
   // Results
   readonly totalTests: Locator;
   readonly resultsGrid: Locator;
+  readonly resultCards: Locator;
   readonly eggIcons: Locator;
   readonly passedEggs: Locator;
   readonly failedEggs: Locator;
@@ -60,6 +68,7 @@ export class DashboardPage {
 
     this.totalTests = page.locator('#total-tests');
     this.resultsGrid = page.locator('#results-grid');
+    this.resultCards = this.resultsGrid.locator('.egg-card');
     this.eggIcons = page.locator('.egg-icon');
     this.passedEggs = page.locator('.egg-card.passed');
     this.failedEggs = page.locator('.egg-card.failed');
@@ -84,6 +93,19 @@ export class DashboardPage {
   async gotoFresh() {
     await this.goto();
     await this.page.evaluate(() => localStorage.clear());
+    await this.page.reload();
+  }
+
+  /**
+   * Load the dashboard with these results already in Recent Hatches, the way
+   * app.js saves them. Gives tests fixed data instead of random simulated runs.
+   */
+  async gotoWithResults(results: SeedResult[]) {
+    await this.goto();
+    await this.page.evaluate(saved => {
+      localStorage.clear();
+      localStorage.setItem('eggbuilds-results', JSON.stringify(saved));
+    }, results.map((r, i) => ({ id: `seed-${i}`, duration: 3, startTime: new Date(0).toISOString(), ...r })));
     await this.page.reload();
   }
 
