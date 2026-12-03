@@ -20,6 +20,10 @@ type Run = {
   failedTests: string[];
   commitSha: string;
   buildUrl: string;
+  triage?: {
+    summary: string;
+    failures: { test: string; category: string; confidence: string; rootCause: string; suggestedFix: string }[];
+  };
 };
 
 function makeRun(overrides: Partial<Run> = {}): Run {
@@ -102,6 +106,55 @@ test.describe('Live Test Runs', () => {
     await expect(dashboard.liveLatest).toContainText('22/24');
     await expect(dashboard.liveLatest.locator('.live-failures li')).toHaveCount(2);
     await expect(dashboard.liveLatest).toContainText('Filters › should filter results by status');
+  });
+
+  test('should show AI triage for failed tests', async ({ page }) => {
+    await mockRunsApi(page, {
+      nightly: [makeRun({
+        status: 'failed',
+        passed: 28,
+        failed: 2,
+        failedTests: ['Filters › should filter results by status', 'Stats › should update stats'],
+        triage: {
+          summary: 'One real regression in the status filter; one timing-sensitive test.',
+          failures: [
+            {
+              test: 'Filters › should filter results by status',
+              category: 'app_bug',
+              confidence: 'high',
+              rootCause: 'renderResults() no longer applies the status filter.',
+              suggestedFix: 'Restore the status filter in renderResults().',
+            },
+            {
+              test: 'Stats › should update stats',
+              category: 'flaky',
+              confidence: 'medium',
+              rootCause: 'The run finished after the assertion timed out.',
+              suggestedFix: 'Wait for the Incubate button to re-enable before asserting.',
+            },
+          ],
+        },
+      })],
+    });
+    await dashboard.goto();
+
+    await expect(dashboard.liveLatest.locator('.triage-summary')).toContainText('One real regression');
+    const failures = dashboard.liveLatest.locator('.live-failures li');
+    await expect(failures.nth(0).locator('.triage-badge')).toHaveText('App bug');
+    await expect(failures.nth(0)).toContainText('renderResults() no longer applies the status filter.');
+    await expect(failures.nth(1).locator('.triage-badge')).toHaveText('Flaky');
+    await expect(failures.nth(1)).toContainText('medium confidence');
+  });
+
+  test('should list failures without badges when there is no triage', async ({ page }) => {
+    await mockRunsApi(page, {
+      nightly: [makeRun({ status: 'failed', passed: 23, failed: 1, failedTests: ['Layout › title'] })],
+    });
+    await dashboard.goto();
+
+    await expect(dashboard.liveLatest.locator('.live-failures li')).toHaveText('Layout › title');
+    await expect(dashboard.liveLatest.locator('.triage-badge')).toHaveCount(0);
+    await expect(dashboard.liveLatest.locator('.triage-summary')).toHaveCount(0);
   });
 
   test('should switch to push runs', async ({ page }) => {

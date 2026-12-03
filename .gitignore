@@ -19,6 +19,7 @@ test-results/
 playwright-report/
 playwright/.cache/
 test-results.json
+triage.json
 junit-results/
 
 # Build outputs

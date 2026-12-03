@@ -12,8 +12,9 @@
 //   RUN_TYPE    nightly | push           (default: push)
 //   TABLE_NAME  DynamoDB table           (default: eggbuilds-test-runs)
 //   REPORT      path to the JSON report  (default: test-results.json)
+//   TRIAGE      AI triage from triage-failures.mjs, stored if present (default: triage.json)
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 
@@ -21,6 +22,7 @@ const dryRun = process.argv.includes('--dry-run');
 const runType = process.env.RUN_TYPE || 'push';
 const tableName = process.env.TABLE_NAME || 'eggbuilds-test-runs';
 const reportPath = process.env.REPORT || 'test-results.json';
+const triagePath = process.env.TRIAGE || 'triage.json';
 
 // Keep items small: list at most this many failing/flaky test names
 const MAX_LISTED_TESTS = 25;
@@ -70,6 +72,8 @@ const item = {
   branch: process.env.CIRCLE_BRANCH ?? null,
   buildUrl: process.env.CIRCLE_BUILD_URL ?? null,
   pipelineId: process.env.CIRCLE_PIPELINE_ID ?? null,
+  // Only written when a nightly run failed and triage succeeded
+  triage: existsSync(triagePath) ? JSON.parse(readFileSync(triagePath, 'utf8')) : null,
 };
 
 if (dryRun) {

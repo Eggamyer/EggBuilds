@@ -325,7 +325,10 @@ function renderLatestRun(run) {
     const passed = run.status === 'passed';
     const buildUrl = safeHttpsUrl(run.buildUrl);
     const failedList = run.failedTests?.length
-        ? `<ul class="live-failures">${run.failedTests.map(name => `<li>${escapeHtml(name)}</li>`).join('')}</ul>`
+        ? `<ul class="live-failures">${run.failedTests.map(name => renderFailure(name, run.triage)).join('')}</ul>`
+        : '';
+    const triageSummary = run.triage?.summary
+        ? `<p class="triage-summary"><span class="triage-label">🤖 AI triage</span> ${escapeHtml(run.triage.summary)}</p>`
         : '';
     const flakyNote = run.flaky > 0 ? ` · ${run.flaky} flaky` : '';
 
@@ -343,9 +346,34 @@ function renderLatestRun(run) {
                     ${run.commitSha ? `· commit <a href="https://github.com/Eggamyer/Javascript-Projects/commit/${encodeURIComponent(run.commitSha)}" target="_blank" rel="noopener">${escapeHtml(run.commitSha.slice(0, 7))}</a>` : ''}
                     ${buildUrl ? `· <a href="${escapeHtml(buildUrl)}" target="_blank" rel="noopener">CircleCI build</a>` : ''}
                 </p>
+                ${triageSummary}
                 ${failedList}
             </div>
         </div>
+    `;
+}
+
+// AI triage (scripts/triage-failures.mjs) labels each failure flaky / app bug / test bug
+const TRIAGE_CATEGORIES = {
+    flaky: 'Flaky',
+    app_bug: 'App bug',
+    test_bug: 'Test bug'
+};
+
+function renderFailure(name, triage) {
+    const verdict = triage?.failures?.find(f => f.test === name);
+    if (!verdict || !TRIAGE_CATEGORIES[verdict.category]) {
+        return `<li>${escapeHtml(name)}</li>`;
+    }
+
+    return `
+        <li>
+            ${escapeHtml(name)}
+            <span class="triage-badge ${verdict.category}">${TRIAGE_CATEGORIES[verdict.category]}</span>
+            <span class="triage-confidence">${escapeHtml(verdict.confidence)} confidence</span>
+            <p class="triage-detail">${escapeHtml(verdict.rootCause)}</p>
+            <p class="triage-detail"><strong>Fix:</strong> ${escapeHtml(verdict.suggestedFix)}</p>
+        </li>
     `;
 }
 

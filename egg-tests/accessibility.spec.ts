@@ -26,9 +26,18 @@ async function mockRunsApi(page: Page) {
         failed: 1,
         flaky: 0,
         durationMs: 116_000,
-        failedTests: ['Filters › should filter results by status'],
+        failedTests: ['Filters › should filter results by status', 'Stats › should update stats', 'Layout › title'],
         commitSha: '8b91aca61eed823029cdaefc7b2ede57472bd03a',
         buildUrl: 'https://app.circleci.com/jobs/example/1',
+        // One of each triage badge, so their colors are contrast-checked too
+        triage: {
+          summary: 'Example triage summary.',
+          failures: [
+            { test: 'Filters › should filter results by status', category: 'app_bug', confidence: 'high', rootCause: 'Example.', suggestedFix: 'Example.' },
+            { test: 'Stats › should update stats', category: 'flaky', confidence: 'medium', rootCause: 'Example.', suggestedFix: 'Example.' },
+            { test: 'Layout › title', category: 'test_bug', confidence: 'low', rootCause: 'Example.', suggestedFix: 'Example.' },
+          ],
+        },
       }],
     }),
   }));

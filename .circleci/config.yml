@@ -23,6 +23,11 @@ jobs:
       # Role created by terraform/circleci-oidc.tf (not a secret)
       AWS_ROLE_ARN: arn:aws:iam::413899823414:role/eggbuilds-circleci-results-writer
       AWS_REGION: us-east-1
+      # Anthropic workload identity federation for AI triage (identifiers, not secrets)
+      ANTHROPIC_FEDERATION_RULE_ID: fdrl_013xJ5SqohxSQpJPRLF81L5u
+      ANTHROPIC_ORGANIZATION_ID: 5802284c-4def-41f6-9376-9554aab05694
+      ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01BS1XRoXHsbYoLMXiEJVKBW
+      ANTHROPIC_WORKSPACE_ID: wrkspc_01EUQ8aZJwUPSyLcKiGBFGiM
     steps:
       - checkout
       - restore_cache:
@@ -41,6 +46,25 @@ jobs:
       - run:
           name: Run Playwright tests
           command: npx playwright test
+      - run:
+          name: AI triage of failures
+          # Nightly only, and only does anything when tests failed. Never fails
+          # the build: triage-failures.mjs exits 0 on any problem.
+          when: always
+          command: |
+            if [ "$RUN_TYPE" != "nightly" ]; then
+              echo "Triage runs on nightly runs only; skipping"
+              exit 0
+            fi
+            # No stored API key: mint a CircleCI OIDC token addressed to Anthropic,
+            # which the Anthropic SDK exchanges for a short-lived access token
+            # (federation rule "circleci-eggbuilds-triage" in the Anthropic Console)
+            if circleci run oidc get --claims '{"aud": "https://api.anthropic.com"}' > /tmp/anthropic-oidc-token; then
+              export ANTHROPIC_IDENTITY_TOKEN_FILE=/tmp/anthropic-oidc-token
+            else
+              echo "Couldn't mint an OIDC token for Anthropic; triage will be skipped"
+            fi
+            node scripts/triage-failures.mjs
       - run:
           name: Record run in DynamoDB
           # Record failing runs too, not just passing ones
@@ -62,6 +86,9 @@ jobs:
       - store_artifacts:
           path: test-results
           destination: test-results
+      - store_artifacts:
+          path: triage.json
+          destination: triage.json
 
 workflows:
   test:

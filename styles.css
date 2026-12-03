@@ -456,6 +456,55 @@ section {
     font-size: 0.9rem;
 }
 
+.live-failures li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.triage-summary {
+    margin-top: var(--spacing-xs);
+    font-size: 0.95rem;
+}
+
+.triage-label {
+    font-weight: bold;
+    color: var(--text-secondary);
+}
+
+.triage-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: white;
+}
+
+/* Badge colors chosen for at least 4.5:1 contrast with white text */
+.triage-badge.flaky {
+    background: #8a5a00;
+}
+
+.triage-badge.app_bug {
+    background: #b3261e;
+}
+
+.triage-badge.test_bug {
+    background: #1f5fa8;
+}
+
+.triage-confidence {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-left: 0.3rem;
+}
+
+.triage-detail {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
+}
+
 .live-heading {
     font-size: 1.1rem;
     margin: var(--spacing-md) 0 var(--spacing-xs);
