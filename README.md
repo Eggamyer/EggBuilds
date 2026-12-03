@@ -6,11 +6,13 @@ A QA automation portfolio project: a Playwright + TypeScript test suite (functio
 
 ## What's on the site
 
+- **About:** who built it, with links to [LinkedIn](https://www.linkedin.com/in/willegg/) and this repository.
 - **🌙 Live Test Runs** shows real Playwright runs from CircleCI:
   - **Nightly** runs the full suite against the live eggbuilds.com every night at 03:00 UTC.
   - **On push** runs the suite against each commit's code when it's pushed to GitHub.
   - For each tab: the latest result (with failing test names if any), links to the commit and CircleCI build, the run history, and run durations.
   - When a nightly run fails, each failing test shows Claude's verdict (app bug, test bug or flaky) with a root cause and suggested fix.
+- **🔧 How This Site Is Tested** summarizes the pipeline below for visitors who won't read this README.
 - **🧪 Interactive Demo** is an egg-themed test runner simulation. Click *Incubate New Tests* and watch eggs hatch (pass) or crack (fail). It's simulated in the browser and saved only to your browser's localStorage.
 
 ## How it works
@@ -47,10 +49,11 @@ flowchart LR
 
 ## Test suite
 
-41 Playwright tests in [`egg-tests/`](egg-tests/), organized by feature and sharing a `DashboardPage` page object:
+47 Playwright tests in [`egg-tests/`](egg-tests/), organized by feature and sharing a `DashboardPage` page object:
 
 | Spec | Covers |
 | --- | --- |
+| `about.spec.ts` | About section (photo loads, name, role), LinkedIn/GitHub links, pipeline explainer, link-preview metadata, custom 404 page |
 | `live-runs.spec.ts` | Real run history section, with the API mocked: latest run, failures, AI triage badges, tab switching, empty and error states, HTML escaping |
 | `accessibility.spec.ts` | axe-core WCAG 2.1 A/AA scans on load, after a demo run and at mobile width, plus labeled controls |
 | `visual.spec.ts` | Screenshot comparisons of the full dashboard (desktop and mobile) and the live runs section |
@@ -60,7 +63,7 @@ flowchart LR
 | `stats.spec.ts`, `persistence.spec.ts` | Stat updates and localStorage persistence |
 | `responsive.spec.ts`, `theme.spec.ts` | Mobile/tablet layouts, theme, animations |
 
-Tests are built to be deterministic: live data is mocked with `page.route`, filter and visual tests start from seeded results instead of random simulated runs, and simulated runs are awaited through UI state (the Incubate button re-enabling) rather than fixed sleeps. CI retries failures up to twice, and retried passes are recorded as flaky.
+Tests are built to be deterministic: live data is mocked with `page.route`, filter, icon and visual tests start from seeded results instead of random simulated runs, and simulated runs are awaited through UI state (the Incubate button re-enabling) rather than fixed sleeps. CI retries failures up to twice, and retried passes are recorded as flaky.
 
 **Visual regression:** every input to the screenshots is fixed (mocked API, seeded results, frozen clock, locale and timezone, animations disabled). Baselines live in `egg-tests/visual.spec.ts-snapshots/` and are rendered on Linux by CircleCI, since fonts and emoji differ by OS; the visual tests are skipped on other platforms. To approve a visual change, trigger the pipeline with the `update-snapshots` parameter set to `true`, then commit the images from that job's artifacts.
 
@@ -110,6 +113,8 @@ terraform plan
 
 ```
 ├── index.html, app.js, styles.css   # The dashboard (no build step)
+├── 404.html, favicon.svg            # Custom not-found page and site icon
+├── Pictures/                        # Headshot, avatar crop, link-preview image
 ├── egg-tests/                       # Playwright specs + pages/dashboard.page.ts
 ├── playwright.config.ts
 ├── .circleci/config.yml             # Push, nightly and update-snapshots workflows

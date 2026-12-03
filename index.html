@@ -4,7 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🐣 EggBuilds | Automation Metrics Dashboard</title>
-    <meta name="description" content="Interactive test automation dashboard showcasing CI/CD, AWS, and DevOps capabilities">
+    <meta name="description" content="Will Egg's QA automation portfolio: a site tested by its own Playwright suite on every push and every night, with live results, accessibility checks and AI-assisted failure triage.">
+    <link rel="canonical" href="https://eggbuilds.com/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+    <!-- Link previews (LinkedIn, Slack, etc.) -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://eggbuilds.com/">
+    <meta property="og:title" content="EggBuilds | Will Egg, Staff QA Engineer">
+    <meta property="og:description" content="A site tested by its own Playwright suite on every push and every night, with live results, accessibility checks and AI-assisted failure triage.">
+    <meta property="og:image" content="https://eggbuilds.com/Pictures/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="EggBuilds: Will Egg's test automation portfolio">
+    <meta name="twitter:card" content="summary_large_image">
+
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,6 +36,24 @@
     <!-- Main Dashboard -->
     <main class="dashboard">
         <div class="container">
+
+            <!-- About -->
+            <section class="about-section" id="about">
+                <img src="Pictures/will-avatar.jpg" alt="Portrait of Will Egg" class="about-photo" width="160" height="160">
+                <div class="about-text">
+                    <h2 class="about-name">Will Egg</h2>
+                    <p class="about-role">Staff QA Engineer</p>
+                    <p class="about-bio">
+                        I build test automation that teams can trust. This site is both my portfolio and a working
+                        example: its own Playwright suite tests it on every push and every night, and the results,
+                        accessibility checks and AI-assisted failure triage are shown live below.
+                    </p>
+                    <div class="about-links">
+                        <a class="about-link" id="linkedin-link" href="https://www.linkedin.com/in/willegg/" target="_blank" rel="noopener">LinkedIn</a>
+                        <a class="about-link" id="github-link" href="https://github.com/Eggamyer/Javascript-Projects" target="_blank" rel="noopener">View the code on GitHub</a>
+                    </div>
+                </div>
+            </section>
 
             <!-- Live Test Runs: real Playwright runs recorded by CircleCI -->
             <section class="live-section" id="live-section">
@@ -50,6 +82,45 @@
 
                 <h3 class="live-heading">Run Duration</h3>
                 <div class="live-timeline" id="live-timeline"></div>
+            </section>
+
+            <!-- How this site is tested -->
+            <section class="pipeline-section" id="how-it-works">
+                <h2 class="section-title">
+                    <span class="title-icon">🔧</span>
+                    How This Site Is Tested
+                </h2>
+                <ol class="pipeline-steps">
+                    <li class="pipeline-step">
+                        <span class="pipeline-icon" aria-hidden="true">🚀</span>
+                        <strong>Push or nightly</strong>
+                        <span>Every push to GitHub, and every night at 03:00 UTC against the live site</span>
+                    </li>
+                    <li class="pipeline-step">
+                        <span class="pipeline-icon" aria-hidden="true">⚙️</span>
+                        <strong>CircleCI + Playwright</strong>
+                        <span>Functional, accessibility (WCAG 2.1 AA) and visual regression tests</span>
+                    </li>
+                    <li class="pipeline-step">
+                        <span class="pipeline-icon" aria-hidden="true">🤖</span>
+                        <strong>Claude triage</strong>
+                        <span>Nightly failures are labeled app bug, test bug or flaky, with a root cause</span>
+                    </li>
+                    <li class="pipeline-step">
+                        <span class="pipeline-icon" aria-hidden="true">🗄️</span>
+                        <strong>AWS DynamoDB</strong>
+                        <span>Every run is recorded, using short-lived OIDC credentials and no stored keys</span>
+                    </li>
+                    <li class="pipeline-step">
+                        <span class="pipeline-icon" aria-hidden="true">📊</span>
+                        <strong>This dashboard</strong>
+                        <span>Reads the run history through a read-only Lambda API</span>
+                    </li>
+                </ol>
+                <p class="pipeline-note">
+                    All AWS infrastructure is defined in Terraform.
+                    <a href="https://github.com/Eggamyer/Javascript-Projects#readme" target="_blank" rel="noopener" id="readme-link">Read the full write-up on GitHub</a>.
+                </p>
             </section>
 
             <h2 class="demo-heading">
@@ -154,6 +225,11 @@
     <footer class="footer">
         <div class="container">
             <p>Built by <strong>Will Egg</strong> | Showcasing Automation & DevOps</p>
+            <p class="footer-links">
+                <a href="https://www.linkedin.com/in/willegg/" target="_blank" rel="noopener">LinkedIn</a>
+                ·
+                <a href="https://github.com/Eggamyer/Javascript-Projects" target="_blank" rel="noopener">GitHub</a>
+            </p>
             <div class="tech-stack">
                 <span class="tech-badge">GitHub</span>
                 <span class="tech-badge">CircleCI</span>

@@ -34,14 +34,14 @@ test.describe('Theme', () => {
   });
 
   test('should display egg icons in results', async () => {
-    await dashboard.incubateAndWaitForHatch();
+    // Seeded results: a hatched chick for a pass, a red crack for a failure
+    await dashboard.gotoWithResults([
+      { suite: 'Login Tests', environment: 'dev', status: 'passed' },
+      { suite: 'API Tests', environment: 'prod', status: 'failed' },
+    ]);
 
-    const count = await dashboard.eggIcons.count();
-    if (count > 0) {
-      const firstIcon = await dashboard.eggIcons.first().textContent();
-      // Should be either an egg, chick, or red circle emoji
-      expect(['🥚', '🐣', '🔴'].some(icon => firstIcon?.includes(icon))).toBeTruthy();
-    }
+    const icons = dashboard.resultsGrid.locator('.egg-icon');
+    await expect(icons).toHaveText(['🐣', '🔴']);
   });
 
   test('should show hover effects on cards', async ({ page }) => {

@@ -48,9 +48,8 @@ test.describe('Layout', () => {
     await expect(dashboard.emptyState).toContainText('No tests currently running');
   });
 
-  test('should display footer with tech stack', async ({ page }) => {
-    await expect(page.locator('text=Built by')).toBeVisible();
-    await expect(page.locator('text=Will Egg')).toBeVisible();
+  test('should display footer with tech stack', async () => {
+    await expect(dashboard.footer).toContainText('Built by Will Egg');
 
     for (const tech of ['GitHub', 'CircleCI', 'AWS', 'TypeScript', 'Playwright']) {
       await expect(dashboard.techBadge(tech)).toBeVisible();

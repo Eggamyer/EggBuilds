@@ -14,6 +14,11 @@ export type SeedResult = {
 export class DashboardPage {
   readonly page: Page;
 
+  // Portfolio sections
+  readonly aboutSection: Locator;
+  readonly pipelineSection: Locator;
+  readonly pipelineSteps: Locator;
+
   // Header & layout
   readonly header: Locator;
   readonly logoIcon: Locator;
@@ -52,6 +57,10 @@ export class DashboardPage {
 
   constructor(page: Page) {
     this.page = page;
+
+    this.aboutSection = page.locator('#about');
+    this.pipelineSection = page.locator('#how-it-works');
+    this.pipelineSteps = page.locator('#how-it-works .pipeline-step');
 
     this.header = page.locator('.header');
     this.logoIcon = page.locator('.logo-icon');

@@ -30,29 +30,24 @@ test.describe('Incubate', () => {
     await expect(dashboard.runningBadge).toBeVisible();
   });
 
-  test('should show running eggs in active incubator', async ({ page }) => {
-    await dashboard.incubate();
+  // A batch is 3-6 eggs, all shown as running the moment Incubate is clicked,
+  // and none can finish in under 2 seconds, so these checks are deterministic
 
-    // Wait a bit for eggs to appear
-    await page.waitForTimeout(500);
+  test('should show running eggs in active incubator', async () => {
+    await dashboard.incubate();
 
     await expect(dashboard.runningEggs.first()).toBeVisible();
-
-    const runningCount = await page.locator('.egg-status:has-text("Running")').count();
-    expect(runningCount).toBeGreaterThan(0);
+    expect(await dashboard.runningEggs.count()).toBeGreaterThanOrEqual(3);
+    await expect(dashboard.runningEggs.locator('.egg-status').first()).toContainText('Running');
   });
 
-  test('wobbling eggs during test execution', async ({ page }) => {
+  test('wobbling eggs during test execution', async () => {
     await dashboard.incubate();
 
-    // Wait a bit for eggs to appear
-    await page.waitForTimeout(1000);
-
     const runningEgg = dashboard.runningEggs.first();
-    if (await runningEgg.count() > 0) {
-      await expect(runningEgg).toBeVisible();
-      await expect(runningEgg.locator('.egg-status')).toContainText('Running');
-    }
+    await expect(runningEgg).toBeVisible();
+    await expect(runningEgg.locator('.egg-status')).toContainText('Running');
+    await expect(runningEgg).toHaveCSS('animation-name', 'wobble');
   });
 
   test('should show completed eggs in recent hatches', async ({ page }) => {
