@@ -51,8 +51,10 @@ const flaky = [];
   }
 })(report.suites, []);
 
-const passed = stats.expected;
-const total = stats.expected + stats.unexpected + stats.flaky + stats.skipped;
+// Flaky tests passed on retry, so they count as passed (and are listed
+// separately); skipped tests didn't run, so they're left out of the total
+const passed = stats.expected + stats.flaky;
+const total = stats.expected + stats.unexpected + stats.flaky;
 
 const item = {
   pk: `RUN#${runType}`,
