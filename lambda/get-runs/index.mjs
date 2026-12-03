@@ -22,8 +22,8 @@ const json = (statusCode, body) => ({
   statusCode,
   headers: {
     'Content-Type': 'application/json',
-    // Results change at most a few times a day; let browsers cache briefly
-    'Cache-Control': 'public, max-age=300',
+    // Short cache so a run that just finished shows up within a minute
+    'Cache-Control': 'public, max-age=60',
   },
   body: JSON.stringify(body),
 });

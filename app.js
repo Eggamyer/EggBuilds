@@ -370,7 +370,8 @@ function renderRunTimeline(runs) {
     document.getElementById('live-timeline').innerHTML = runs.map(run => {
         const height = Math.max(Math.round((run.durationMs / longest) * 100), 4);
         const label = `${formatDateTime(run.startTime)}: ${formatDuration(run.durationMs)}`;
-        return `<div class="timeline-bar ${run.status}" style="height: ${height}%" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"></div>`;
+        // role="img" makes the bar a labeled graphic for screen readers
+        return `<div class="timeline-bar ${run.status}" style="height: ${height}%" role="img" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"></div>`;
     }).join('');
 }
 

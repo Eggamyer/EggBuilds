@@ -540,7 +540,6 @@ section {
 .empty-subtitle {
     font-size: 0.9rem;
     margin-top: var(--spacing-xs);
-    opacity: 0.7;
 }
 
 /* ===== FOOTER ===== */
@@ -561,7 +560,8 @@ section {
 }
 
 .tech-badge {
-    background: rgba(255, 255, 255, 0.2);
+    /* Darker than the footer (not lighter) so white text keeps WCAG AA contrast */
+    background: rgba(0, 0, 0, 0.2);
     padding: 0.25rem 0.75rem;
     border-radius: var(--radius-sm);
     font-size: 0.85rem;

@@ -65,15 +65,6 @@ test.describe('Theme', () => {
     );
     expect(hasAnimation).toBeTruthy();
   });
-
-  test('should have accessible color contrast', async ({ page }) => {
-    const bodyStyles = await page.locator('body').evaluate(el => {
-      const style = window.getComputedStyle(el);
-      return { backgroundColor: style.backgroundColor, color: style.color };
-    });
-
-    // Just verify that colors are set (actual contrast would need a library)
-    expect(bodyStyles.backgroundColor).toBeTruthy();
-    expect(bodyStyles.color).toBeTruthy();
-  });
 });
+
+// Color contrast is checked for real by axe-core in accessibility.spec.ts
