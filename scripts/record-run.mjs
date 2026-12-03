@@ -13,6 +13,7 @@
 //   TABLE_NAME  DynamoDB table           (default: eggbuilds-test-runs)
 //   REPORT      path to the JSON report  (default: test-results.json)
 //   TRIAGE      AI triage from triage-failures.mjs, stored if present (default: triage.json)
+//   LIGHTHOUSE  scores from lighthouse.mjs, stored if present (default: lighthouse.json)
 
 import { existsSync, readFileSync } from 'node:fs';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -23,6 +24,7 @@ const runType = process.env.RUN_TYPE || 'push';
 const tableName = process.env.TABLE_NAME || 'eggbuilds-test-runs';
 const reportPath = process.env.REPORT || 'test-results.json';
 const triagePath = process.env.TRIAGE || 'triage.json';
+const lighthousePath = process.env.LIGHTHOUSE || 'lighthouse.json';
 
 // Keep items small: list at most this many failing/flaky test names
 const MAX_LISTED_TESTS = 25;
@@ -76,6 +78,8 @@ const item = {
   pipelineId: process.env.CIRCLE_PIPELINE_ID ?? null,
   // Only written when a nightly run failed and triage succeeded
   triage: existsSync(triagePath) ? JSON.parse(readFileSync(triagePath, 'utf8')) : null,
+  // Only written on nightly runs, which audit the live site
+  lighthouse: existsSync(lighthousePath) ? JSON.parse(readFileSync(lighthousePath, 'utf8')) : null,
 };
 
 if (dryRun) {

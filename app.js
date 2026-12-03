@@ -351,6 +351,40 @@ function renderLatestRun(run) {
                 ${failedList}
             </div>
         </div>
+        ${renderLighthouse(run.lighthouse)}
+    `;
+}
+
+// Lighthouse scores (scripts/lighthouse.mjs), recorded on nightly runs only
+const LIGHTHOUSE_CATEGORIES = [
+    ['performance', 'Performance'],
+    ['accessibility', 'Accessibility'],
+    ['bestPractices', 'Best Practices'],
+    ['seo', 'SEO']
+];
+
+function renderLighthouse(lighthouse) {
+    if (!lighthouse?.scores) return '';
+
+    const gauges = LIGHTHOUSE_CATEGORIES.map(([key, label]) => {
+        const score = lighthouse.scores[key];
+        if (typeof score !== 'number') return '';
+        // Lighthouse's own bands: 90+ good, 50-89 needs improvement, under 50 poor
+        const band = score >= 90 ? 'good' : score >= 50 ? 'average' : 'poor';
+        return `
+            <div class="lighthouse-score ${band}">
+                <span class="lighthouse-value">${score}</span>
+                <span class="lighthouse-label">${label}</span>
+            </div>
+        `;
+    }).join('');
+
+    const device = lighthouse.formFactor === 'desktop' ? 'desktop' : 'mobile';
+    return `
+        <div class="lighthouse" role="group" aria-label="Lighthouse scores">
+            <h3 class="live-heading">Lighthouse <span class="subtitle">${device}, latest nightly run</span></h3>
+            <div class="lighthouse-scores">${gauges}</div>
+        </div>
     `;
 }
 

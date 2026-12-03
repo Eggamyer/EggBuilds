@@ -24,6 +24,10 @@ type Run = {
     summary: string;
     failures: { test: string; category: string; confidence: string; rootCause: string; suggestedFix: string }[];
   };
+  lighthouse?: {
+    formFactor: string;
+    scores: { performance: number | null; accessibility: number | null; bestPractices: number | null; seo: number | null };
+  };
 };
 
 function makeRun(overrides: Partial<Run> = {}): Run {
@@ -155,6 +159,32 @@ test.describe('Live Test Runs', () => {
     await expect(dashboard.liveLatest.locator('.live-failures li')).toHaveText('Layout › title');
     await expect(dashboard.liveLatest.locator('.triage-badge')).toHaveCount(0);
     await expect(dashboard.liveLatest.locator('.triage-summary')).toHaveCount(0);
+  });
+
+  test('should show Lighthouse scores with Lighthouse color bands', async ({ page }) => {
+    await mockRunsApi(page, {
+      nightly: [makeRun({
+        lighthouse: { formFactor: 'mobile', scores: { performance: 72, accessibility: 100, bestPractices: 96, seo: 45 } },
+      })],
+    });
+    await dashboard.goto();
+
+    const scores = dashboard.liveLatest.locator('.lighthouse-score');
+    await expect(scores.locator('.lighthouse-label')).toHaveText(['Performance', 'Accessibility', 'Best Practices', 'SEO']);
+    await expect(scores.locator('.lighthouse-value')).toHaveText(['72', '100', '96', '45']);
+    // 90+ good, 50-89 average, under 50 poor
+    await expect(scores.nth(0)).toHaveClass(/average/);
+    await expect(scores.nth(1)).toHaveClass(/good/);
+    await expect(scores.nth(3)).toHaveClass(/poor/);
+    await expect(dashboard.liveLatest).toContainText('mobile, latest nightly run');
+  });
+
+  test('should hide Lighthouse when a run has no scores', async ({ page }) => {
+    await mockRunsApi(page, { nightly: [makeRun()] });
+    await dashboard.goto();
+
+    await expect(dashboard.liveLatest).toContainText('Latest run passed');
+    await expect(dashboard.liveLatest.locator('.lighthouse')).toHaveCount(0);
   });
 
   test('should switch to push runs', async ({ page }) => {

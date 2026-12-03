@@ -20,6 +20,8 @@ playwright-report/
 playwright/.cache/
 test-results.json
 triage.json
+lighthouse.json
+lighthouse-report/
 # Visual baselines are Linux-rendered in CI; never commit local OS renders
 egg-tests/**/*-win32.png
 egg-tests/**/*-darwin.png

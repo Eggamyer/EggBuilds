@@ -12,6 +12,7 @@ A QA automation portfolio project: a Playwright + TypeScript test suite (functio
   - **On push** runs the suite against each commit's code when it's pushed to GitHub.
   - For each tab: the latest result (with failing test names if any), links to the commit and CircleCI build, the run history, and run durations.
   - When a nightly run fails, each failing test shows Claude's verdict (app bug, test bug or flaky) with a root cause and suggested fix.
+  - The Nightly tab also shows the live site's Lighthouse scores (Performance, Accessibility, Best Practices, SEO) from the latest run.
 - **🔧 How This Site Is Tested** summarizes the pipeline below for visitors who won't read this README.
 - **🧪 Interactive Demo** is an egg-themed test runner simulation. Click *Incubate New Tests* and watch eggs hatch (pass) or crack (fail). It's simulated in the browser and saved only to your browser's localStorage.
 
@@ -32,14 +33,15 @@ flowchart LR
 1. **Push:** a push to `gh-pages` publishes the site via GitHub Pages and starts a CircleCI pipeline that runs the Playwright suite against that commit's files.
 2. **Nightly:** a scheduled CircleCI trigger runs the same suite against the deployed site at https://eggbuilds.com.
 3. **Triage (nightly failures only):** [`scripts/triage-failures.mjs`](scripts/triage-failures.mjs) sends each failure's errors, page snapshot and the relevant source to Claude (Opus 5.5) in a single API call with a JSON schema, and gets back a category, confidence, root cause and suggested fix per failure. CircleCI authenticates to Anthropic with workload identity federation (its OIDC token is exchanged for a 10-minute access token), so no API key is stored. Triage is best effort and never fails the build; on passing nights it only verifies the credentials.
-4. **Record:** after every run, pass or fail, CircleCI exchanges its OIDC token for temporary AWS credentials and [`scripts/record-run.mjs`](scripts/record-run.mjs) writes one item per run to DynamoDB: counts, duration, failing and flaky test names, commit and build links, and the triage if there is one. There are no long-lived AWS keys anywhere.
-5. **Display:** the dashboard fetches run history from a read-only Lambda function URL ([`lambda/get-runs`](lambda/get-runs/index.mjs)) and renders it.
+4. **Lighthouse (nightly only):** [`scripts/lighthouse.mjs`](scripts/lighthouse.mjs) audits the live site with Lighthouse (mobile, using Playwright's Chromium) and saves the four category scores; the full HTML report is kept with the CircleCI build. Scores are recorded, not enforced.
+5. **Record:** after every run, pass or fail, CircleCI exchanges its OIDC token for temporary AWS credentials and [`scripts/record-run.mjs`](scripts/record-run.mjs) writes one item per run to DynamoDB: counts, duration, failing and flaky test names, commit and build links, plus the triage and Lighthouse scores when present. There are no long-lived AWS keys anywhere.
+6. **Display:** the dashboard fetches run history from a read-only Lambda function URL ([`lambda/get-runs`](lambda/get-runs/index.mjs)) and renders it.
 
 ## Tech stack
 
 | Area | Tools |
 | --- | --- |
-| Testing | Playwright, TypeScript, page object model, axe-core (WCAG 2.1 AA), `toHaveScreenshot` visual regression |
+| Testing | Playwright, TypeScript, page object model, axe-core (WCAG 2.1 AA), `toHaveScreenshot` visual regression, Lighthouse |
 | CI/CD | CircleCI (push + scheduled pipelines, JUnit test results, HTML report artifacts, CI-rendered visual baselines) |
 | AI | Claude API (structured outputs) for failure triage, authenticated via workload identity federation |
 | Cloud | AWS DynamoDB, Lambda (function URL), IAM OIDC federation, S3, CloudWatch Logs, Budgets |
@@ -49,12 +51,12 @@ flowchart LR
 
 ## Test suite
 
-47 Playwright tests in [`egg-tests/`](egg-tests/), organized by feature and sharing a `DashboardPage` page object:
+49 Playwright tests in [`egg-tests/`](egg-tests/), organized by feature and sharing a `DashboardPage` page object:
 
 | Spec | Covers |
 | --- | --- |
 | `about.spec.ts` | About section (photo loads, name, role), LinkedIn/GitHub links, pipeline explainer, link-preview metadata, custom 404 page |
-| `live-runs.spec.ts` | Real run history section, with the API mocked: latest run, failures, AI triage badges, tab switching, empty and error states, HTML escaping |
+| `live-runs.spec.ts` | Real run history section, with the API mocked: latest run, failures, AI triage badges, Lighthouse scores and color bands, tab switching, empty and error states, HTML escaping |
 | `accessibility.spec.ts` | axe-core WCAG 2.1 A/AA scans on load, after a demo run and at mobile width, plus labeled controls |
 | `visual.spec.ts` | Screenshot comparisons of the full dashboard (desktop and mobile) and the live runs section |
 | `filters.spec.ts` | Environment, status and combined filters on seeded results, including the empty state |
@@ -119,6 +121,7 @@ terraform plan
 ├── playwright.config.ts
 ├── .circleci/config.yml             # Push, nightly and update-snapshots workflows
 ├── scripts/triage-failures.mjs      # Claude triage of nightly failures
+├── scripts/lighthouse.mjs           # Nightly Lighthouse audit of the live site
 ├── scripts/record-run.mjs           # Writes each CI run to DynamoDB
 ├── lambda/get-runs/                 # Read-only run history API
 ├── terraform/                       # All AWS infrastructure
@@ -132,7 +135,7 @@ The egg theme is a metaphor for test automation: **eggs** are tests, **incubatio
 ## Roadmap
 
 - Run the suite in the official Playwright Docker image, locally and in CI, for identical environments
-- Lighthouse scores (performance, accessibility, best practices, SEO) tracked nightly
+- Lighthouse score thresholds once there's enough history to set them without false alarms
 
 ## Author
 

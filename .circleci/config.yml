@@ -81,6 +81,17 @@ jobs:
             fi
             node scripts/triage-failures.mjs
       - run:
+          name: Lighthouse audit
+          # Nightly only (audits the live site). Record only: scores never
+          # fail the build, and lighthouse.mjs exits 0 on any problem.
+          when: always
+          command: |
+            if [ "$RUN_TYPE" != "nightly" ]; then
+              echo "Lighthouse runs on nightly runs only; skipping"
+              exit 0
+            fi
+            node scripts/lighthouse.mjs
+      - run:
           name: Record run in DynamoDB
           # Record failing runs too, not just passing ones
           when: always
@@ -104,6 +115,9 @@ jobs:
       - store_artifacts:
           path: triage.json
           destination: triage.json
+      - store_artifacts:
+          path: lighthouse-report
+          destination: lighthouse-report
 
   update-snapshots:
     executor: node

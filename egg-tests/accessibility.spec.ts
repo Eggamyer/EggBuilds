@@ -29,6 +29,8 @@ async function mockRunsApi(page: Page) {
         failedTests: ['Filters › should filter results by status', 'Stats › should update stats', 'Layout › title'],
         commitSha: '8b91aca61eed823029cdaefc7b2ede57472bd03a',
         buildUrl: 'https://app.circleci.com/jobs/example/1',
+        // Lighthouse scores in every color band, so they're scanned too
+        lighthouse: { formFactor: 'mobile', scores: { performance: 72, accessibility: 100, bestPractices: 96, seo: 45 } },
         // One of each triage badge, so their colors are contrast-checked too
         triage: {
           summary: 'Example triage summary.',
