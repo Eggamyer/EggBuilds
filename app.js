@@ -29,7 +29,8 @@ const ENV_DISPLAY = {
 // ===== INITIALIZATION =====
 document.addEventListener('DOMContentLoaded', () => {
     loadFromLocalStorage();
-    renderStats();
+    // Recalculate stats from the saved results so the two can never disagree
+    updateStats();
     renderResults();
     setupEventListeners();
 });

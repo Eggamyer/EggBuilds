@@ -10,6 +10,10 @@ export default defineConfig({
   testDir: './egg-tests',
   // Simulated incubation runs take up to 30s, so allow headroom over the 30s default
   timeout: 60_000,
+  expect: {
+    // Visual tests: tolerate anti-aliasing noise, not real layout or color changes
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+  },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

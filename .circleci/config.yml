@@ -6,28 +6,20 @@ parameters:
     type: enum
     enum: [checkout, live]
     default: checkout
+  # Set to true when triggering manually to re-render the visual test
+  # baselines (egg-tests/visual.spec.ts-snapshots) in this exact environment
+  update-snapshots:
+    type: boolean
+    default: false
 
-jobs:
-  e2e:
-    parameters:
-      base-url:
-        type: string
-      run-type:
-        type: enum
-        enum: [push, nightly]
+executors:
+  node:
     docker:
       - image: cimg/node:22.18
-    environment:
-      BASE_URL: << parameters.base-url >>
-      RUN_TYPE: << parameters.run-type >>
-      # Role created by terraform/circleci-oidc.tf (not a secret)
-      AWS_ROLE_ARN: arn:aws:iam::413899823414:role/eggbuilds-circleci-results-writer
-      AWS_REGION: us-east-1
-      # Anthropic workload identity federation for AI triage (identifiers, not secrets)
-      ANTHROPIC_FEDERATION_RULE_ID: fdrl_013xJ5SqohxSQpJPRLF81L5u
-      ANTHROPIC_ORGANIZATION_ID: 5802284c-4def-41f6-9376-9554aab05694
-      ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01BS1XRoXHsbYoLMXiEJVKBW
-      ANTHROPIC_WORKSPACE_ID: wrkspc_01EUQ8aZJwUPSyLcKiGBFGiM
+
+commands:
+  setup:
+    description: Check out the code, install dependencies and Chromium
     steps:
       - checkout
       - restore_cache:
@@ -43,6 +35,29 @@ jobs:
       - run:
           name: Install Playwright Chromium
           command: npx playwright install --with-deps chromium
+
+jobs:
+  e2e:
+    parameters:
+      base-url:
+        type: string
+      run-type:
+        type: enum
+        enum: [push, nightly]
+    executor: node
+    environment:
+      BASE_URL: << parameters.base-url >>
+      RUN_TYPE: << parameters.run-type >>
+      # Role created by terraform/circleci-oidc.tf (not a secret)
+      AWS_ROLE_ARN: arn:aws:iam::413899823414:role/eggbuilds-circleci-results-writer
+      AWS_REGION: us-east-1
+      # Anthropic workload identity federation for AI triage (identifiers, not secrets)
+      ANTHROPIC_FEDERATION_RULE_ID: fdrl_013xJ5SqohxSQpJPRLF81L5u
+      ANTHROPIC_ORGANIZATION_ID: 5802284c-4def-41f6-9376-9554aab05694
+      ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01BS1XRoXHsbYoLMXiEJVKBW
+      ANTHROPIC_WORKSPACE_ID: wrkspc_01EUQ8aZJwUPSyLcKiGBFGiM
+    steps:
+      - setup
       - run:
           name: Run Playwright tests
           command: npx playwright test
@@ -90,10 +105,23 @@ jobs:
           path: triage.json
           destination: triage.json
 
+  update-snapshots:
+    executor: node
+    steps:
+      - setup
+      - run:
+          name: Render visual baselines
+          command: npx playwright test egg-tests/visual.spec.ts --update-snapshots
+      - store_artifacts:
+          path: egg-tests/visual.spec.ts-snapshots
+          destination: visual.spec.ts-snapshots
+
 workflows:
   test:
     when:
-      equal: [checkout, << pipeline.parameters.target >>]
+      and:
+        - equal: [checkout, << pipeline.parameters.target >>]
+        - not: << pipeline.parameters.update-snapshots >>
     jobs:
       - e2e:
           base-url: file:///home/circleci/project/
@@ -101,9 +129,16 @@ workflows:
 
   nightly:
     when:
-      equal: [live, << pipeline.parameters.target >>]
+      and:
+        - equal: [live, << pipeline.parameters.target >>]
+        - not: << pipeline.parameters.update-snapshots >>
     jobs:
       - e2e:
           name: e2e-live
           base-url: https://eggbuilds.com/
           run-type: nightly
+
+  update-snapshots:
+    when: << pipeline.parameters.update-snapshots >>
+    jobs:
+      - update-snapshots
